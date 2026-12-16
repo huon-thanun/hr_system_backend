@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 abstract class CrudController extends Controller
 {
     protected string $model;
+    protected array $searchable = ['name', 'code'];
 
     abstract protected function rules(?int $id): array;
 
@@ -19,14 +20,16 @@ abstract class CrudController extends Controller
         $sort = $request->string('sort', 'name')->toString(); // -name = ធំទៅតូច
         $column = ltrim($sort, '-');
 
-        if (! in_array($column, ['id', 'code', 'name'])) {
+        if (! in_array($column, ['id', ...$this->searchable])) {
             $column = 'name';
         }
 
         $page = $this->model::query()
-            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('code', 'like', "%{$search}%")))
+            ->when($search !== '', fn ($q) => $q->where(function ($w) use ($search) {
+                foreach ($this->searchable as $col) {
+                    $w->orWhere($col, 'like', "%{$search}%");
+                }
+            }))
             ->orderBy($column, str_starts_with($sort, '-') ? 'desc' : 'asc')
             ->paginate($limit);
 

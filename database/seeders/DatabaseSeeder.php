@@ -22,5 +22,17 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ]
         );
+
+        \Illuminate\Support\Facades\DB::table('shifts')->updateOrInsert(
+            ['name' => 'Full-time'],
+            [
+                 'start_time' => '08:00:00',
+                'end_time' => '17:00:00',
+                'late_after' => '08:15:00',
+                'work_days' => json_encode([1, 2, 3, 4, 5]),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
     }
 }
