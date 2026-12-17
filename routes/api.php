@@ -10,6 +10,9 @@ use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\ShiftController;
 use App\Http\Controllers\Api\V1\AttendanceController;
+use App\Http\Controllers\Api\V1\LeaveTypeController;
+use App\Http\Controllers\Api\V1\HolidayController;
+use App\Http\Controllers\Api\V1\LeaveController;
 
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -55,4 +58,24 @@ Route::middleware('auth:sanctum')->prefix('attendance')->group(function () {
     Route::get('/', [AttendanceController::class, 'index'])
         ->middleware('permission:attendance.view_all,attendance.view_team,attendance.view_own');
     Route::patch('{id}', [AttendanceController::class, 'adjust'])->middleware('permission:attendance.adjust');
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    // អ្នកប្រើគ្រប់គ្នាត្រូវមើលបានសម្រាប់ទម្រង់ស្នើច្បាប់ និងប្រតិទិន
+    Route::get('leave/types', [LeaveTypeController::class, 'index']);
+    Route::get('holidays', [HolidayController::class, 'index']);
+
+    Route::prefix('leave')->group(function () {
+        Route::get('balance', [LeaveController::class, 'balance'])->middleware('permission:leave.request');
+        Route::get('requests', [LeaveController::class, 'index'])
+            ->middleware('permission:leave.request,leave.view_all,leave.approve_team');
+        Route::post('requests', [LeaveController::class, 'store'])->middleware('permission:leave.request');
+        Route::patch('requests/{id}', [LeaveController::class, 'act'])
+            ->middleware('permission:leave.request,leave.approve_team,leave.approve_all,leave.approve_hr');
+    });
+});
+
+Route::middleware(['auth:sanctum', 'permission:organization.manage'])->group(function () {
+    Route::apiResource('leave/types', LeaveTypeController::class)->except(['index']);
+    Route::apiResource('holidays', HolidayController::class)->except(['index']);
 });

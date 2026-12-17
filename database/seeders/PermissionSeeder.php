@@ -21,7 +21,7 @@ class PermissionSeeder extends Seeder
         $manager = [...$self, 'dashboard.view_team', 'employees.view_team',
             'attendance.view_team', 'leave.approve_team', 'reports.view_team'];
 
-        $all = array_unique([...$hr, ...$manager, 'users.manage', 'announcements.manage']);
+        $all = array_unique([...$hr, ...$manager, 'users.manage', 'announcements.manage', 'leave.approve_hr']);
 
         foreach (['super_admin' => $all, 'hr' => $hr, 'manager' => $manager, 'staff' => $self] as $role => $names) {
             $ids = collect($names)->map(
