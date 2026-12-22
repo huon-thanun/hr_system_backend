@@ -201,7 +201,10 @@ class LeaveController extends Controller
             return $result;
         }
 
-        return $this->success('Leave request submitted.', $result->load(self::WITH), 201);
+        $result->load(self::WITH);
+        $result->setAttribute('pending_with', $this->pendingWith($result));
+
+        return $this->success('Leave request submitted.', $result, 201);
     }
 
     public function act(Request $request, int $id)

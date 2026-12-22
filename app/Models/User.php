@@ -11,7 +11,7 @@ class User extends Authenticatable
 
     protected $fillable = ['employee_id', 'email', 'password', 'role_id', 'is_active'];
 
-    protected $hidden = ['password'];
+    protected $hidden = ['password', 'failed_attempts', 'locked_until'];
 
     protected function casts(): array
     {
@@ -30,5 +30,21 @@ class User extends Authenticatable
     public function hasPermission(string ...$names): bool
     {
         return $this->role->permissions()->whereIn('name', $names)->exists();
+    }
+
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class)->withTrashed();
+    }
+
+    /** លុប access token និង refresh token ទាំងអស់ (ប្រើពេលប្តូរពាក្យសម្ងាត់/បិទគណនី/ប្តូរតួនាទី) */
+    public function revokeAccess(): void
+    {
+        $this->tokens()->delete();
+
+        \Illuminate\Support\Facades\DB::table('refresh_tokens')
+            ->where('user_id', $this->id)
+            ->whereNull('revoked_at')
+            ->update(['revoked_at' => now()]);
     }
 }
