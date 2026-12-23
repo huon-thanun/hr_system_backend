@@ -76,7 +76,7 @@ class AuthController extends Controller
 
     public function me(Request $request)
     {
-        return $this->success('User profile retrieved.', $request->user()->load('role'));
+        return $this->success('User profile retrieved.', $request->user()->withPermissions());
     }
 
     public function logout(Request $request)
@@ -106,7 +106,7 @@ class AuthController extends Controller
             'access_token' => $user->createToken('api', ['*'], now()->addHour())->plainTextToken,
             'refresh_token' => $refresh,
             'expires_in' => 3600,
-            'user' => $user->load('role'),
+            'user' => $user->withPermissions(),
         ]);
     }
 
