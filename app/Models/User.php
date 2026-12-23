@@ -47,4 +47,12 @@ class User extends Authenticatable
             ->whereNull('revoked_at')
             ->update(['revoked_at' => now()]);
     }
+
+    public function withPermissions(): static
+{
+    $this->load('role');
+    $this->setAttribute('permissions', $this->role->permissions()->pluck('name')->values());
+
+    return $this;
+}
 }
