@@ -82,6 +82,8 @@ export default function ResourceCrud({ cfg }) {
                 queryKey={cfg.path}
                 url={`/${cfg.path}`}
                 pageSizeKey={`pagesize:${cfg.path}`}
+                sortOptions={cfg.sortOptions}
+                defaultSort={cfg.defaultSort}
                 columns={cfg.columns}
                 toolbar={<Button icon={Plus} onClick={() => open()}>{cfg.createLabel}</Button>}
                 rowActions={(row) => (

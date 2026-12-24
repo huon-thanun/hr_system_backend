@@ -8,6 +8,8 @@ const codeName = {
         { key: 'code', label: 'កូដ', sortable: true },
         { key: 'name', label: 'ឈ្មោះ', sortable: true },
     ],
+    sortOptions: [{ key: 'name', label: 'ឈ្មោះ' }, { key: 'code', label: 'កូដ' }],
+    defaultSort: 'name',
     fields: [
         { name: 'code', label: 'កូដ', type: 'text', maxLength: 20, required: true },
         { name: 'name', label: 'ឈ្មោះ', type: 'text', maxLength: 150, required: true },
@@ -29,6 +31,8 @@ export const branches = {
             ? `${Number(r.latitude)}, ${Number(r.longitude)}` : 'មិនទាន់កំណត់') },
         { key: 'radius_m', label: 'កាំចុះវត្តមាន (ម៉ែត្រ)' },
     ],
+    sortOptions: [{ key: 'name', label: 'ឈ្មោះ' }, { key: 'code', label: 'កូដ' }],
+    defaultSort: 'name',
     fields: [
         { name: 'code', label: 'កូដ', type: 'text', maxLength: 20, required: true },
         { name: 'name', label: 'ឈ្មោះ', type: 'text', maxLength: 150, required: true },
@@ -57,6 +61,8 @@ export const shifts = {
         { key: 'late_after', label: 'យឺតក្រោយម៉ោង', render: (r) => t(r.late_after) },
         { key: 'work_days', label: 'ថ្ងៃធ្វើការ', render: (r) => (r.work_days ?? []).map((d) => DAY[d]).join(' · ') },
     ],
+    sortOptions: [{ key: 'name', label: 'ឈ្មោះ' }],
+    defaultSort: 'name',
     fields: [
         { name: 'name', label: 'ឈ្មោះ', type: 'text', maxLength: 100, required: true },
         { name: 'start_time', label: 'ម៉ោងចូល', type: 'time', required: true },

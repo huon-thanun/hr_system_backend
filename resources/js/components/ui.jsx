@@ -68,7 +68,7 @@ export const IconButton = ({ icon: Icon, label, tone = 'default', ...props }) =>
     </button>
 );
 
-export function Modal({ title, onClose, children }) {
+export function Modal({ title, onClose, children, wide = false }) {
     useEffect(() => {
         const onKey = (e) => e.key === 'Escape' && onClose();
         window.addEventListener('keydown', onKey);
@@ -78,7 +78,7 @@ export function Modal({ title, onClose, children }) {
     return (
         <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-900/40 p-4"
             onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-            <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl" role="dialog" aria-modal="true">
+            <div className={`w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} rounded-2xl bg-white p-6 shadow-xl`} role="dialog" aria-modal="true">
                 <div className="mb-4 flex items-center justify-between">
                     <h3 className="text-lg font-semibold">{title}</h3>
                     <button onClick={onClose} aria-label="បិទ" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100">
