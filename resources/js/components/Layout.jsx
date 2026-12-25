@@ -16,9 +16,9 @@ export default function Layout() {
 
     return (
         <div className="flex min-h-full">
-            <aside className={`${collapsed ? 'w-[72px]' : 'w-64'} sticky top-0 h-screen shrink-0 overflow-y-auto bg-slate-900 text-slate-300 transition-[width] duration-200`}>
+            <aside className={`${collapsed ? 'w-[72px]' : 'w-64'} sticky top-0 h-screen shrink-0 overflow-y-auto bg-sidebar text-slate-300 transition-[width] duration-200`}>
                 <div className="flex h-16 items-center gap-3 px-4 text-white">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-indigo-500 font-semibold">HR</span>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary font-semibold">HR</span>
                     {!collapsed && <span className="font-semibold">HR Admin</span>}
                 </div>
 
@@ -27,7 +27,7 @@ export default function Layout() {
                         <NavLink key={path} to={path} end={path === '/'} title={label}
                             className={({ isActive }) =>
                                 `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                                    isActive ? 'bg-indigo-500 text-white' : 'hover:bg-white/10 hover:text-white'
+                                    isActive ? 'bg-primary text-white' : 'hover:bg-white/10 hover:text-white'
                                 } ${collapsed ? 'justify-center' : ''}`}>
                             <Icon className="size-5 shrink-0" />
                             {!collapsed && <span className="truncate">{label}</span>}
@@ -46,7 +46,7 @@ export default function Layout() {
                     <div className="flex-1" />
 
                     <div className="flex items-center gap-3">
-                        <span className="grid size-9 place-items-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-600">
+                        <span className="grid size-9 place-items-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
                             {user.email[0].toUpperCase()}
                         </span>
                         <div className="hidden text-right leading-tight sm:block">

@@ -7,18 +7,25 @@ import { Alert, Spinner, inputCls } from './ui';
 
 const SIZES = [10, 25, 50];
 
-export default function DataTable({ queryKey, url, columns, rowActions, toolbar, pageSizeKey }) {
+export default function DataTable({ queryKey, url, columns, rowActions, toolbar, filters, params = {}, onRowClick, pageSizeKey, renderTop }) {
+    const sortable = columns.filter((c) => c.sortable);
+
     const [page, setPage] = useState(1);
     const [limit, setLimit] = useState(() => Number(localStorage.getItem(pageSizeKey)) || 10);
     const [search, setSearch] = useState('');
-    const [sort, setSort] = useState('');
+    const [sortKey, setSortKey] = useState(sortable[0]?.key ?? '');
+    const [dir, setDir] = useState('asc');
     const q = useDebounce(search);
+    const paramsKey = JSON.stringify(params);
+    const sort = sortKey ? (dir === 'desc' ? `-${sortKey}` : sortKey) : '';
 
-    useEffect(() => { setPage(1); }, [q, sort, limit]);
+    useEffect(() => { setPage(1); }, [q, sort, limit, paramsKey]);
 
     const { data, isLoading, isFetching, error } = useQuery({
-        queryKey: [queryKey, { page, limit, q, sort }],
-        queryFn: () => api.get(url, { params: { page, limit, search: q || undefined, sort: sort || undefined } }).then((r) => r.data),
+        queryKey: [queryKey, { page, limit, q, sort, params }],
+        queryFn: () => api.get(url, {
+            params: { page, limit, search: q || undefined, sort: sort || undefined, ...params },
+        }).then((r) => r.data),
         placeholderData: keepPreviousData,
     });
 
@@ -28,17 +35,34 @@ export default function DataTable({ queryKey, url, columns, rowActions, toolbar,
     const from = total === 0 ? 0 : (page - 1) * limit + 1;
     const to = Math.min(page * limit, total);
 
-    const toggleSort = (key) => setSort((s) => (s === key ? `-${key}` : s === `-${key}` ? '' : key));
+    const flipDir = () => setDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    const clickHeader = (key) => {
+        if (key === sortKey) flipDir();
+        else { setSortKey(key); setDir('asc'); }
+    };
     const changeSize = (v) => { localStorage.setItem(pageSizeKey, v); setLimit(v); };
 
     return (
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+            {renderTop && data && <div className="border-b border-slate-200 p-4">{renderTop(data)}</div>}
             <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
                 <div className="relative w-full max-w-xs">
                     <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                     <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ស្វែងរក..."
                         className={`${inputCls} pl-9`} />
                 </div>
+
+                {filters}
+
+                {sortable.length > 1 && (
+                    <select value={sortKey} onChange={(e) => setSortKey(e.target.value)}
+                        aria-label="តម្រៀបតាម" className={`${inputCls} !w-auto`}>
+                        {sortable.map((c) => (
+                            <option key={c.key} value={c.key}>តម្រៀបតាម៖ {c.label}</option>
+                        ))}
+                    </select>
+                )}
+
                 {isFetching && !isLoading && <Spinner label="" />}
                 <div className="flex-1" />
                 {toolbar}
@@ -53,10 +77,9 @@ export default function DataTable({ queryKey, url, columns, rowActions, toolbar,
                             {columns.map((c) => (
                                 <th key={c.key} className="px-4 py-3 font-medium">
                                     {c.sortable ? (
-                                        <button onClick={() => toggleSort(c.key)} className="inline-flex items-center gap-1 hover:text-slate-800">
+                                        <button onClick={() => clickHeader(c.key)} className="inline-flex items-center gap-1 hover:text-slate-800">
                                             {c.label}
-                                            {sort === c.key && <ArrowUp className="size-3.5" />}
-                                            {sort === `-${c.key}` && <ArrowDown className="size-3.5" />}
+                                            {sortKey === c.key && (dir === 'asc' ? <ArrowUp className="size-3.5" /> : <ArrowDown className="size-3.5" />)}
                                         </button>
                                     ) : c.label}
                                 </th>
@@ -76,11 +99,16 @@ export default function DataTable({ queryKey, url, columns, rowActions, toolbar,
                             </tr>
                         )}
                         {rows.map((row) => (
-                            <tr key={row.id} className="border-t border-slate-100 hover:bg-slate-50/60">
+                            <tr key={row.id} onClick={onRowClick ? () => onRowClick(row) : undefined}
+                                className={`border-t border-slate-100 hover:bg-slate-50/60 ${onRowClick ? 'cursor-pointer' : ''}`}>
                                 {columns.map((c) => (
                                     <td key={c.key} className="px-4 py-3">{c.render ? c.render(row) : row[c.key] ?? '—'}</td>
                                 ))}
-                                {rowActions && <td className="px-4 py-2"><div className="flex justify-end gap-1">{rowActions(row)}</div></td>}
+                                {rowActions && (
+                                    <td className="px-4 py-2" onClick={(e) => e.stopPropagation()}>
+                                        <div className="flex justify-end gap-1">{rowActions(row)}</div>
+                                    </td>
+                                )}
                             </tr>
                         ))}
                     </tbody>

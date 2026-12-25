@@ -20,6 +20,9 @@ import DashboardPage from './pages/DashboardPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import { ToastProvider } from './components/Toast';
 import OrganizationPage from './pages/OrganizationPage';
+import EmployeesPage from './pages/EmployeesPage';
+import EmployeeDetailPage from './pages/EmployeeDetailPage';
+import AttendancePage from './pages/AttendancePage';
 
 const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -57,7 +60,7 @@ function RequirePermission({ perms, children }) {
     return children;
 }
 
-const PAGES = { '/organization': <OrganizationPage /> };
+const PAGES = { '/organization': <OrganizationPage />, '/employees': <EmployeesPage />, '/attendance': <AttendancePage /> };
 
 function App() {
     return (
@@ -74,6 +77,11 @@ function App() {
                             <RequirePermission perms={m.perms}>{PAGES[m.path] ?? <PlaceholderPage title={m.label} />}</RequirePermission>
                         } />
                     ))}
+                    <Route path="employees/:id" element={
+                        <RequirePermission perms={['employees.view_all', 'employees.view_team']}>
+                            <EmployeeDetailPage />
+                        </RequirePermission>
+                    } />
                     <Route path="*" element={<Card><h2 className="font-semibold">រកមិនឃើញទំព័រ</h2></Card>} />
                 </Route>
             </Route>
