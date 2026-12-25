@@ -17,7 +17,7 @@ function FieldInput({ f, value, onChange }) {
                     return (
                         <button type="button" key={n}
                             onClick={() => onChange(on ? value.filter((x) => x !== n) : [...value, n].sort())}
-                            className={`size-10 rounded-lg border text-sm font-medium transition ${on ? 'border-indigo-500 bg-indigo-500 text-white' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'}`}>
+                            className={`size-10 rounded-lg border text-sm font-medium transition ${on ? 'border-primary bg-primary text-white' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'}`}>
                             {label}
                         </button>
                     );

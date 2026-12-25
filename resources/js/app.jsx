@@ -22,6 +22,7 @@ import { ToastProvider } from './components/Toast';
 import OrganizationPage from './pages/OrganizationPage';
 import EmployeesPage from './pages/EmployeesPage';
 import EmployeeDetailPage from './pages/EmployeeDetailPage';
+import AttendancePage from './pages/AttendancePage';
 
 const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -59,7 +60,7 @@ function RequirePermission({ perms, children }) {
     return children;
 }
 
-const PAGES = { '/organization': <OrganizationPage />, '/employees': <EmployeesPage /> };
+const PAGES = { '/organization': <OrganizationPage />, '/employees': <EmployeesPage />, '/attendance': <AttendancePage /> };
 
 function App() {
     return (

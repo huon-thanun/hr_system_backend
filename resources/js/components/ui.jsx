@@ -3,13 +3,13 @@ import { AlertCircle, Loader2, X } from 'lucide-react';
 
 const TONES = {
     default: 'bg-slate-100 text-slate-600',
-    info: 'bg-indigo-100 text-indigo-600',
+    info: 'bg-primary-soft text-primary',
     good: 'bg-emerald-100 text-emerald-600',
     warn: 'bg-amber-100 text-amber-600',
     bad: 'bg-rose-100 text-rose-600',
 };
 
-export const inputCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 disabled:bg-slate-100';
+export const inputCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-ring disabled:bg-slate-100';
 
 export const Card = ({ title, children, className = '' }) => (
     <section className={`rounded-xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}>
@@ -46,7 +46,7 @@ export const Spinner = ({ label = 'កំពុងផ្ទុក...' }) => (
 );
 
 const VARIANTS = {
-    primary: 'bg-indigo-500 text-white hover:bg-indigo-600 border-indigo-500',
+    primary: 'bg-primary text-white hover:bg-primary-hover border-primary',
     danger: 'bg-rose-500 text-white hover:bg-rose-600 border-rose-500',
     ghost: 'bg-white text-slate-700 hover:bg-slate-50 border-slate-300',
 };

@@ -22,7 +22,7 @@ export default function OrganizationPage() {
                 {TABS.map(({ key, label, icon: Icon }) => (
                     <button key={key} onClick={() => setParams({ tab: key })}
                         className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
-                            active.key === key ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+                            active.key === key ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
                         <Icon className="size-4" /> {label}
                     </button>
                 ))}

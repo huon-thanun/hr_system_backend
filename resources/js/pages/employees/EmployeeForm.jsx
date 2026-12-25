@@ -155,7 +155,7 @@ export default function EmployeeForm({ employee = null, onClose, onSaved }) {
                 {labels.map((l, i) => (
                     <li key={l} className="flex items-center gap-2">
                         <span className={`grid size-7 place-items-center rounded-full text-xs font-semibold ${
-                            i < step ? 'bg-emerald-500 text-white' : i === step ? 'bg-indigo-500 text-white' : 'bg-slate-200 text-slate-500'}`}>
+                            i < step ? 'bg-emerald-500 text-white' : i === step ? 'bg-primary text-white' : 'bg-slate-200 text-slate-500'}`}>
                             {i < step ? <Check className="size-4" /> : i + 1}
                         </span>
                         <span className={i === step ? 'font-medium' : 'text-slate-500'}>{l}</span>

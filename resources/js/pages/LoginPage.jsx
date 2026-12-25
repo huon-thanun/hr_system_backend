@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import { errorMessage, fieldErrors } from '../api/client';
 import { Alert } from '../components/ui';
 
-const inputCls = 'w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200';
+const inputCls = 'w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-ring';
 
 export default function LoginPage() {
     const { login } = useAuth();
@@ -29,11 +29,11 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="grid min-h-full place-items-center bg-gradient-to-br from-slate-100 to-indigo-100 p-4">
+        <div className="grid min-h-full place-items-center bg-gradient-to-br from-slate-100 to-primary-soft p-4">
             <form onSubmit={submit} noValidate
                 className="w-full max-w-md space-y-5 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
                 <div className="text-center">
-                    <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-indigo-500 text-white">
+                    <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary text-white">
                         <Lock className="size-6" />
                     </span>
                     <h1 className="mt-4 text-2xl font-semibold">ចូលប្រើប្រព័ន្ធ HR</h1>
@@ -68,7 +68,7 @@ export default function LoginPage() {
                 </label>
 
                 <button disabled={busy || !email || !password}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-500 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50">
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50">
                     {busy ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
                     {busy ? 'កំពុងចូល...' : 'ចូល'}
                 </button>

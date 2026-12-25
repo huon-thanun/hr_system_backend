@@ -67,7 +67,7 @@ function DocumentsTab({ employeeId, manage }) {
                     </label>
                     <label className="space-y-1 text-sm font-medium">ឯកសារ (≤ 5 MB)
                         <input ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFile(e.target.files[0] ?? null)}
-                            className="block text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-100 file:px-3 file:py-2 file:text-indigo-700" />
+                            className="block text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary-soft file:px-3 file:py-2 file:text-primary-strong" />
                     </label>
                     <Button type="submit" icon={Upload} loading={upload.isPending} disabled={!file}>បញ្ចូល</Button>
                 </form>
@@ -242,7 +242,7 @@ export default function EmployeeDetailPage() {
                 {tabs.map((t) => (
                     <button key={t.key} onClick={() => setParams({ tab: t.key })}
                         className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition ${
-                            active === t.key ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+                            active === t.key ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
                         {t.label}
                     </button>
                 ))}

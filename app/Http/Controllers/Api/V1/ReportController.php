@@ -38,6 +38,7 @@ class ReportController extends Controller
             'employee_id' => 'nullable|integer',
             'status' => 'nullable|string|max:30',
             'limit' => 'nullable|integer|min:1',
+            'search' => 'nullable|string|max:100',
         ]);
 
         $format = $request->input('format', 'json');
@@ -75,6 +76,11 @@ class ReportController extends Controller
     {
         $inDepartment = fn ($q) => $q->whereIn('employee_id',
             Employee::withTrashed()->where('department_id', $r->integer('department_id'))->select('id'));
+        $matching = fn ($q) => $q->whereIn('employee_id',
+            Employee::withTrashed()->where(fn ($w) => $w
+                ->where('code', 'like', "%{$r->search}%")
+                ->orWhere('name_km', 'like', "%{$r->search}%")
+                ->orWhere('name_en', 'like', "%{$r->search}%"))->select('id'));
 
         return match ($type) {
             'employees' => Employee::with(['department:id,name', 'position:id,name', 'branch:id,name'])
@@ -90,6 +96,7 @@ class ReportController extends Controller
                 ->when($r->filled('employee_id'), fn ($q) => $q->where('employee_id', $r->integer('employee_id')))
                 ->when($r->filled('status'), fn ($q) => $q->where('status', $r->status))
                 ->when($r->filled('department_id'), $inDepartment)
+                ->when($r->filled('search'), $matching)
                 ->orderByDesc('work_date')->orderBy('employee_id'),
 
             'leave' => LeaveRequest::with(['employee:id,code,name_km,name_en,department_id', 'employee.department:id,name', 'type:id,name'])
@@ -98,6 +105,7 @@ class ReportController extends Controller
                 ->when($r->filled('employee_id'), fn ($q) => $q->where('employee_id', $r->integer('employee_id')))
                 ->when($r->filled('status'), fn ($q) => $q->where('status', $r->status))
                 ->when($r->filled('department_id'), $inDepartment)
+                ->when($r->filled('search'), $matching)
                 ->orderByDesc('start_date')->orderByDesc('id'),
         };
     }

@@ -7,7 +7,7 @@ import { Alert, Spinner, inputCls } from './ui';
 
 const SIZES = [10, 25, 50];
 
-export default function DataTable({ queryKey, url, columns, rowActions, toolbar, filters, params = {}, onRowClick, pageSizeKey }) {
+export default function DataTable({ queryKey, url, columns, rowActions, toolbar, filters, params = {}, onRowClick, pageSizeKey, renderTop }) {
     const sortable = columns.filter((c) => c.sortable);
 
     const [page, setPage] = useState(1);
@@ -44,6 +44,7 @@ export default function DataTable({ queryKey, url, columns, rowActions, toolbar,
 
     return (
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+            {renderTop && data && <div className="border-b border-slate-200 p-4">{renderTop(data)}</div>}
             <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
                 <div className="relative w-full max-w-xs">
                     <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />

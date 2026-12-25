@@ -24,6 +24,7 @@ function RowsTable({ rows, showStatus }) {
                         <th className="px-3 py-2 font-medium">លេខកូដ</th>
                         <th className="px-3 py-2 font-medium">ឈ្មោះ</th>
                         <th className="px-3 py-2 font-medium">ផ្នែក</th>
+                        <th className="px-3 py-2 font-medium">ទូរស័ព្ទ</th>
                         <th className="px-3 py-2 font-medium">{showStatus ? 'លទ្ធផល' : 'កំហុស'}</th>
                     </tr>
                 </thead>
@@ -34,6 +35,7 @@ function RowsTable({ rows, showStatus }) {
                             <td className="px-3 py-2">{r.data.code || '—'}</td>
                             <td className="px-3 py-2">{r.data.name_km || r.data.name_en || '—'}</td>
                             <td className="px-3 py-2">{r.data.department_code || '—'}</td>
+                            <td className="px-3 py-2">{r.data.phone || '—'}</td>
                             <td className="px-3 py-2">
                                 {r.valid ? (
                                     <span className="inline-flex items-center gap-1 text-emerald-600"><CheckCircle2 className="size-4" /> ត្រឹមត្រូវ</span>
@@ -98,7 +100,8 @@ export default function ImportEmployeesModal({ onClose }) {
                     <>
                         <div className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
                             <p>ឯកសារ <b>.xlsx</b> ឬ <b>.csv (UTF-8)</b> ទំហំ ≤ 2 MB, ≤ 1000 ជួរ។ ជួរទី ១ ជាក្បាលជួរ។</p>
-                            <p className="mt-1">សាខា ផ្នែក មុខតំណែង ប្រើ <b>កូដ</b>; ម៉ោងធ្វើការប្រើ <b>ឈ្មោះ</b>; អ្នកគ្រប់គ្រងប្រើ <b>លេខកូដបុគ្គលិក</b>។ ជួរ ទូរស័ព្ទ ត្រូវដាក់ជាប្រភេទ Text ដើម្បីរក្សាលេខ ០ ខាងមុខ។</p>
+                            <p className="mt-1">សាខា ផ្នែក មុខតំណែង ប្រើ <b>កូដ</b>; ម៉ោងធ្វើការប្រើ <b>ឈ្មោះ</b>; អ្នកគ្រប់គ្រងប្រើ <b>លេខកូដបុគ្គលិក</b>។</p>
+                            <p className="mt-1">ក្បាលជួរដែលមាន <b>*</b> នៅខាងមុខ (ឧ. <code>*code</code>) <b>ត្រូវតែបំពេញ</b>។ ជួរដែលគ្មាន * ជាជម្រើស។</p>
                             <Button variant="ghost" icon={Download} className="mt-3"
                                 onClick={() => downloadFrom('/employees/import/template', 'employee_import_template.csv').catch((e) => toast(errorMessage(e), 'error'))}>
                                 ទាញយកឯកសារគំរូ
@@ -107,7 +110,7 @@ export default function ImportEmployeesModal({ onClose }) {
 
                         <label className="block space-y-1.5 text-sm font-medium">ឯកសារ
                             <input type="file" accept=".csv,.xlsx" onChange={pick}
-                                className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-100 file:px-3 file:py-2 file:text-indigo-700" />
+                                className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary-soft file:px-3 file:py-2 file:text-primary-strong" />
                         </label>
 
                         <div className="flex justify-end">

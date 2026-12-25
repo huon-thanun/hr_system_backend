@@ -39,7 +39,7 @@ function TeamView({ d }) {
                             <div key={x.department_id} className="grid grid-cols-[9rem_1fr_2.5rem] items-center gap-3 text-sm">
                                 <span className="truncate">{x.department}</span>
                                 <div className="h-3 overflow-hidden rounded bg-slate-100">
-                                    <div className="h-full rounded bg-indigo-500" style={{ width: `${(x.employees / maxDept) * 100}%` }} />
+                                    <div className="h-full rounded bg-primary" style={{ width: `${(x.employees / maxDept) * 100}%` }} />
                                 </div>
                                 <b className="text-right">{x.employees}</b>
                             </div>

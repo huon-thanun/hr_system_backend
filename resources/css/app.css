@@ -1,10 +1,41 @@
 @import 'tailwindcss';
 
+:root {
+    --app-primary: #6366f1;
+    --app-primary-hover: #4f46e5;
+    --app-primary-strong: #4338ca;
+    --app-primary-soft: #eef2ff;
+    --app-primary-ring: #c7d2fe;
+    --app-sidebar: #0f2a19;
+    --app-page: #f1f5f9;
+    --app-surface: #ffffff;
+    --app-text: #1e293b;
+    --app-text-muted: #64748b;
+    --app-border: #e2e8f0;
+    --app-success: #10b981;
+    --app-warning: #f59e0b;
+    --app-danger: #f43f5e;
+}
+
 @theme {
     --font-sans: 'Poppins', 'Kantumruy Pro', ui-sans-serif, system-ui, sans-serif;
+    --color-primary: var(--app-primary);
+    --color-primary-hover: var(--app-primary-hover);
+    --color-primary-strong: var(--app-primary-strong);
+    --color-primary-soft: var(--app-primary-soft);
+    --color-primary-ring: var(--app-primary-ring);
+    --color-sidebar: var(--app-sidebar);
+    --color-page: var(--app-page);
+    --color-surface: var(--app-surface);
+    --color-app-text: var(--app-text);
+    --color-app-muted: var(--app-text-muted);
+    --color-app-border: var(--app-border);
+    --color-success: var(--app-success);
+    --color-warning: var(--app-warning);
+    --color-danger: var(--app-danger);
 }
 
 @layer base {
     html, body, #root { height: 100%; }
-    body { @apply bg-slate-100 text-slate-800 antialiased; }
+    body { @apply bg-page text-app-text antialiased; }
 }

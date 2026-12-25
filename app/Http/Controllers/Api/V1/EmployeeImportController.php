@@ -38,17 +38,29 @@ class EmployeeImportController extends Controller
 
     public function template()
     {
-        $example = [
-            'EMP100', 'សុខ ដារ៉ា', 'Sok Dara', 'male', '1998-05-20', '012345678', 'ភ្នំពេញ',
-            Branch::value('code') ?? 'HQ', Department::value('code') ?? 'IT', Position::value('code') ?? 'DEV',
-            Shift::value('name') ?? 'Full-time', '', now('Asia/Phnom_Penh')->toDateString(), '500', 'active',
+        $branch = Branch::value('code') ?? 'HQ';
+        $dept = Department::value('code') ?? 'IT';
+        $pos = Position::value('code') ?? 'DEV';
+        $shift = Shift::value('name') ?? 'Full-time';
+        $today = now('Asia/Phnom_Penh');
+
+        $rows = [
+            // ទម្រង់ YYYY-MM-DD (ឆ្នាំ-ខែ-ថ្ងៃ)
+            ['EMP100', 'សុខ ដារ៉ា', 'Sok Dara', 'male', 'YYYY-MM-DD', '012345678', 'ភ្នំពេញ',
+                $branch, $dept, $pos, $shift, '', $today->format('Y-m-d'), '500', 'active'],
+            // ទម្រង់ DD/MM/YYYY (ថ្ងៃ/ខែ/ឆ្នាំ)
+            ['EMP101', 'ចាន់ វណ្ណា', 'Chan Vanna', 'female', 'DD/MM/YYYY', '098765432', 'សៀមរាប',
+                $branch, $dept, $pos, $shift, 'EMP100', $today->format('d/m/Y'), '650', 'active'],
         ];
 
-        return response()->streamDownload(function () use ($example) {
+        $headers = array_map(fn ($c) => in_array($c, self::REQUIRED, true) ? '*'.$c : $c, self::COLUMNS);
+        return response()->streamDownload(function () use ($rows, $headers) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, self::COLUMNS, ',', '"', '');
-            fputcsv($out, $example, ',', '"', '');
+            fputcsv($out, $headers, ',', '"', '');
+            foreach ($rows as $row) {
+                fputcsv($out, $row, ',', '"', '');
+            }
             fclose($out);
         }, 'employee_import_template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
@@ -300,6 +312,7 @@ class EmployeeImportController extends Controller
     {
         $g = fn ($k) => $c[$k] ?? '';
         $err = [];
+        $phone = $this->phone($g('phone'));
 
         $code = $g('code');
         $key = mb_strtolower($code);
@@ -334,7 +347,7 @@ class EmployeeImportController extends Controller
         }
         $join = $this->date($g('join_date'), 'join_date', $err, true);
 
-        if (mb_strlen($g('phone')) > 30) {
+        if (mb_strlen($phone) > 30) {
             $err['phone'] = 'វែងជាង ៣០ តួអក្សរ';
         }
 
@@ -389,7 +402,7 @@ class EmployeeImportController extends Controller
             'manager_in_file' => $managerInFile,
             'data' => [
                 'code' => $code, 'name_km' => $g('name_km'), 'name_en' => $g('name_en'), 'gender' => $gender ?? $g('gender'),
-                'birth_date' => $birth ?? $g('birth_date'), 'phone' => $g('phone'),
+                'birth_date' => $birth ?? $g('birth_date'), 'phone' => $phone,
                 'branch_code' => $g('branch_code'), 'department_code' => $g('department_code'),
                 'position_code' => $g('position_code'), 'shift_name' => $g('shift_name'),
                 'manager_code' => $mCode, 'join_date' => $join ?? $g('join_date'),
@@ -397,12 +410,23 @@ class EmployeeImportController extends Controller
             ],
             'clean' => [
                 'code' => $code, 'name_km' => $g('name_km'), 'name_en' => $g('name_en'), 'gender' => $gender,
-                'birth_date' => $birth, 'phone' => $g('phone') ?: null, 'address' => $g('address') ?: null,
+                'birth_date' => $birth, 'phone' => $phone ?: null, 'address' => $g('address') ?: null,
                 'branch_id' => $ids['branch_code'] ?? null, 'department_id' => $ids['department_code'] ?? null,
                 'position_id' => $ids['position_code'] ?? null, 'shift_id' => $ids['shift_name'] ?? null,
                 'manager_id' => $managerId, 'join_date' => $join, 'base_salary' => (float) $salaryRaw, 'status' => $status,
             ],
         ];
+    }
+
+    private function phone(string $v): string
+    {
+        $digits = preg_replace('/[\s\-.()]/', '', $v);
+
+        if (preg_match('/^[1-9]\d{7,8}$/', $digits)) {
+            return '0'.$digits;
+        }
+
+        return $v;
     }
 
     private function date(string $v, string $field, array &$err, bool $required): ?string
