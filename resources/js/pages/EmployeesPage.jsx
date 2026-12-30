@@ -10,13 +10,15 @@ import EmployeeForm from './employees/EmployeeForm';
 import { STATUS } from './employees/labels';
 import ImportEmployeesModal from './employees/ImportEmployeesModal';
 
+const NO_FILTERS = { department_id: '', branch_id: '', status: '' };
+
 export default function EmployeesPage() {
     const nav = useNavigate();
     const { can } = useAuth();
     const lookups = useLookups();
     const [creating, setCreating] = useState(false);
     const [importing, setImporting] = useState(false);
-    const [filters, setFilters] = useState({ department_id: '', branch_id: '', status: '' });
+    const [filters, setFilters] = useState(NO_FILTERS);
 
     const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== ''));
     const setF = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
@@ -25,7 +27,7 @@ export default function EmployeesPage() {
     const columns = [
         { key: 'code', label: 'លេខកូដ', sortable: true },
         { key: 'name_en', label: 'ឈ្មោះ', sortable: true, render: (r) => (
-            <div><p className="font-medium">{r.name_km}</p><p className="text-xs text-slate-500">{r.name_en}</p></div>
+            <div><p className="font-medium">{r.name_km}</p><p className="text-xs text-app-muted">{r.name_en}</p></div>
         ) },
         { key: 'department', label: 'ផ្នែក', render: (r) => r.department?.name ?? '—' },
         { key: 'position', label: 'មុខតំណែង', render: (r) => r.position?.name ?? '—' },
@@ -46,6 +48,8 @@ export default function EmployeesPage() {
                 params={params}
                 onRowClick={(r) => nav(`/employees/${r.id}`)}
                 rowActions={(r) => <IconButton icon={Eye} label="មើល" onClick={() => nav(`/employees/${r.id}`)} />}
+                filtersActive={Object.values(filters).some((v) => v !== '')}
+                onReset={() => setFilters(NO_FILTERS)}
                 filters={(
                     <>
                         <select value={filters.department_id} onChange={setF('department_id')} className={filterCls}>

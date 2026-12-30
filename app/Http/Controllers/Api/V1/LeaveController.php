@@ -79,6 +79,13 @@ class LeaveController extends Controller
         }
 
         $page = $query->with(self::WITH)
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $s = addcslashes($request->string('search')->toString(), '%_\\');
+                $q->whereIn('employee_id', \App\Models\Employee::withTrashed()
+                    ->where(fn ($w) => $w->where('code', 'like', "%{$s}%")
+                        ->orWhere('name_km', 'like', "%{$s}%")->orWhere('name_en', 'like', "%{$s}%"))
+                    ->select('id'));
+            })
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->when($request->filled('employee_id'), fn ($q) => $q->where('employee_id', $request->integer('employee_id')))
             ->when($request->filled('date_from'), fn ($q) => $q->where('end_date', '>=', $request->date_from))
@@ -86,7 +93,11 @@ class LeaveController extends Controller
             ->orderByDesc('id')
             ->paginate($limit);
 
-        $page->getCollection()->each(fn ($r) => $r->setAttribute('pending_with', $this->pendingWith($r)));
+        $roles = DB::table('users')->join('roles', 'roles.id', '=', 'users.role_id')
+            ->whereIn('users.employee_id', collect($page->items())->pluck('employee_id'))
+            ->pluck('roles.name', 'users.employee_id')->all();
+
+        $page->getCollection()->each(fn ($r) => $r->setAttribute('pending_with', $this->pendingWith($r, $roles)));
 
         return response()->json([
             'status' => 200,
@@ -304,16 +315,18 @@ class LeaveController extends Controller
     // ---------- helpers ----------
 
     /** តើសំណើនេះកំពុងរង់ចាំនរណា: manager | hr | super_admin | null (បានបញ្ចប់) */
-    private function pendingWith(LeaveRequest $r): ?string
+    private function pendingWith(LeaveRequest $r, ?array $roles = null): ?string
     {
         if (! in_array($r->status, ['pending', 'manager_approved'])) {
             return null;
         }
 
-        $role = DB::table('users')
-            ->join('roles', 'roles.id', '=', 'users.role_id')
-            ->where('users.employee_id', $r->employee_id)
-            ->value('roles.name');
+        $role = $roles !== null
+            ? ($roles[$r->employee_id] ?? null)
+            : DB::table('users')
+                ->join('roles', 'roles.id', '=', 'users.role_id')
+                ->where('users.employee_id', $r->employee_id)
+                ->value('roles.name');
 
         if (in_array($role, ['hr', 'super_admin'])) {
             return 'super_admin';

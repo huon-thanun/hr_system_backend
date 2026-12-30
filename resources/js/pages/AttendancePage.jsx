@@ -13,6 +13,7 @@ import { STATUS, timeOf } from './attendance/labels';
 
 const pad = (n) => String(n).padStart(2, '0');
 const todayPP = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+const NO_FILTERS = { department_id: '', status: '' };
 
 function rangeOf(mode, day, month) {
     if (mode === 'day') return [day, day];
@@ -37,7 +38,7 @@ export default function AttendancePage() {
     const [mode, setMode] = useState('day');
     const [day, setDay] = useState(todayPP);
     const [month, setMonth] = useState(() => todayPP().slice(0, 7));
-    const [filters, setFilters] = useState({ department_id: '', status: '' });
+    const [filters, setFilters] = useState(NO_FILTERS);
     const [adjusting, setAdjusting] = useState(null);
 
     const [from, to] = rangeOf(mode, day || todayPP(), month || todayPP().slice(0, 7));
@@ -105,6 +106,8 @@ export default function AttendancePage() {
                         <Stat icon={CalendarOff} label="ច្បាប់" value={d.summary.on_leave} tone="info" />
                     </div>
                 )}
+                filtersActive={Object.values(filters).some((v) => v !== '')}
+                onReset={() => setFilters(NO_FILTERS)}
                 filters={(
                     <>
                         <select value={filters.department_id} onChange={setF('department_id')} className={`${inputCls} !w-auto`}>

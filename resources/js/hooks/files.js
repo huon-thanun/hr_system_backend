@@ -47,3 +47,16 @@ export async function downloadFrom(url, filename) {
     a.remove();
     URL.revokeObjectURL(objectUrl);
 }
+
+export async function openFile(id) {
+    const w = window.open('about:blank', '_blank'); // បើកមុន ដើម្បីកុំឱ្យ browser ទប់ស្កាត់ popup
+    try {
+        const r = await api.get(`/files/${id}`, { responseType: 'blob' });
+        const url = URL.createObjectURL(r.data);
+        if (w) w.location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) {
+        w?.close();
+        throw e;
+    }
+}

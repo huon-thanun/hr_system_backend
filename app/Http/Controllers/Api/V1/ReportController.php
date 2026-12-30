@@ -74,13 +74,16 @@ class ReportController extends Controller
 
     private function query(string $type, Request $r, ?array $ids)
     {
+        $term = addcslashes((string) $r->input('search', ''), '%_\\');
+
         $inDepartment = fn ($q) => $q->whereIn('employee_id',
             Employee::withTrashed()->where('department_id', $r->integer('department_id'))->select('id'));
+
         $matching = fn ($q) => $q->whereIn('employee_id',
             Employee::withTrashed()->where(fn ($w) => $w
-                ->where('code', 'like', "%{$r->search}%")
-                ->orWhere('name_km', 'like', "%{$r->search}%")
-                ->orWhere('name_en', 'like', "%{$r->search}%"))->select('id'));
+                ->where('code', 'like', "%{$term}%")
+                ->orWhere('name_km', 'like', "%{$term}%")
+                ->orWhere('name_en', 'like', "%{$term}%"))->select('id'));
 
         return match ($type) {
             'employees' => Employee::with(['department:id,name', 'position:id,name', 'branch:id,name'])
@@ -88,6 +91,10 @@ class ReportController extends Controller
                 ->when($r->filled('department_id'), fn ($q) => $q->where('department_id', $r->integer('department_id')))
                 ->when($r->filled('employee_id'), fn ($q) => $q->where('id', $r->integer('employee_id')))
                 ->when($r->filled('status'), fn ($q) => $q->where('status', $r->status))
+                ->when($r->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                    ->where('code', 'like', "%{$term}%")
+                    ->orWhere('name_km', 'like', "%{$term}%")
+                    ->orWhere('name_en', 'like', "%{$term}%")))
                 ->orderBy('code'),
 
             'attendance' => Attendance::with(['employee:id,code,name_km,name_en,department_id', 'employee.department:id,name'])
