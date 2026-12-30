@@ -9,6 +9,15 @@ import { Alert, Button, Field, IconButton, Modal, inputCls } from './ui';
 const isEmpty = (v) => v === '' || v == null || (Array.isArray(v) && v.length === 0);
 
 function FieldInput({ f, value, onChange }) {
+
+    if (f.type === 'select') {
+        return (
+            <select value={value} onChange={(e) => onChange(e.target.value)} className={inputCls}>
+                {f.options.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+            </select>
+        );
+    }
+
     if (f.type === 'weekdays') {
         return (
             <div className="flex flex-wrap gap-2">

@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\EmployeeImportController;
+use App\Http\Controllers\Api\V1\LeaveBalanceController;
 
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -81,6 +82,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // អ្នកប្រើគ្រប់គ្នាត្រូវមើលបានសម្រាប់ទម្រង់ស្នើច្បាប់ និងប្រតិទិន
     Route::get('leave/types', [LeaveTypeController::class, 'index']);
     Route::get('holidays', [HolidayController::class, 'index']);
+
+    Route::get('leave/balances', [LeaveBalanceController::class, 'index'])
+        ->middleware('permission:leave.view_all');
+    Route::put('leave/balances', [LeaveBalanceController::class, 'update'])
+        ->middleware('permission:leave.approve_all');
 
     Route::prefix('leave')->group(function () {
         Route::get('balance', [LeaveController::class, 'balance'])->middleware('permission:leave.request');
